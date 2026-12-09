@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#f2fbf6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>AbduQ — بحث ذكي</title>
+<title>AbduQ — كودي وين</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='30' fill='%2300b37a'/%3E%3Ccircle cx='56' cy='56' r='26' fill='none' stroke='white' stroke-width='10'/%3E%3Cpath d='M74 74L92 92' stroke='white' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -38,7 +39,7 @@ main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:calc(34px
 .logo b{color:#0d2b1f;-webkit-text-fill-color:#0d2b1f}
 @keyframes shine{to{background-position:-300% 0}}
 @keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.8)}to{opacity:1;transform:none}}
-.tag{text-align:center;color:var(--muted);font-weight:600;font-size:clamp(14px,3.6vw,18px);min-height:30px;animation:fade 1s .4s both}
+.tag{text-align:center;color:var(--g3);font-weight:800;font-size:clamp(15px,4vw,19px);min-height:58px;padding:0 6px;line-height:1.7;animation:fade 1s .4s both}
 .tag i{display:inline-block;width:2px;height:1.1em;background:var(--g2);vertical-align:middle;margin-inline-start:3px;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -380,10 +381,16 @@ function countUp(sel,to){
   (function f(t){s??=t;const p=Math.min((t-s)/d,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(performance.now());
 }
 (function typer(){
-  const lines=['ابحث بالكود… أو بالاسم حتى لو غلطت في حرف','نتائج لحظية • بيانات منظمة • سرعة جبارة'];
+  const lines=[
+    'ابحث بالكود أو بالاسم… حتى لو غلطت في حرف 🔎',
+    'نتائج لحظية ⚡ بيانات منظمة ⚡ سرعة جبارة',
+    'مدرسة جراجوس الثانوية المشتركة 🎓',
+    'شبيك لبيك… كودك بين إيديك 🧞',
+    'برمجة وتطوير: المهندس عبدالله 💻'
+  ].map(s=>Array.from(s));
   let l=0,c=0,del=false; const el=$('#typed');
   (function tick(){
-    const t=lines[l]; el.textContent=t.slice(0,c);
+    const t=lines[l]; el.textContent=t.slice(0,c).join('');
     if(!del&&c===t.length){del=true;return setTimeout(tick,1800)}
     if(del&&c===0){del=false;l=(l+1)%lines.length}
     c+=del?-1:1; setTimeout(tick,del?25:55);
