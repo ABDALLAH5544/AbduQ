@@ -45,11 +45,13 @@ main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:calc(34px
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
 /* stats */
-.stats{display:flex;gap:12px;justify-content:center;margin:26px 0 22px;flex-wrap:wrap;animation:rise .8s .5s both}
-.stat{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;padding:12px 22px;text-align:center;box-shadow:var(--shadow);min-width:120px;transition:.3s}
+.stats{display:flex;gap:12px;justify-content:center;margin:26px 0 12px;flex-wrap:wrap;animation:rise .8s .5s both}
+.stat{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;padding:12px 22px;text-align:center;box-shadow:var(--shadow);min-width:130px;transition:.3s}
 .stat:hover{transform:translateY(-4px);box-shadow:0 24px 50px -16px var(--glow)}
 .stat strong{display:block;font-family:'Space Grotesk';font-size:28px;color:var(--g3);direction:ltr}
 .stat small{color:var(--muted);font-weight:600}
+.sources{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;font-size:12px;color:var(--muted);font-weight:700}
+.src-pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;direction:ltr}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 
 /* search */
@@ -121,18 +123,14 @@ mark{background:rgba(0,214,143,.3);color:inherit;border-radius:4px;padding:0 2px
 .toast{position:fixed;top:20px;left:50%;transform:translate(-50%,-100px);background:var(--g3);color:#fff;padding:10px 22px;border-radius:99px;font-weight:800;z-index:99;transition:.4s cubic-bezier(.2,.9,.3,1.3);box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .toast.show{transform:translate(-50%,0)}
 
-/* ===== موبايل وريسبونسف ===== */
-.logo span{font-size:clamp(50px,17vw,104px)}
-#results{grid-template-columns:repeat(auto-fill,minmax(min(285px,100%),1fr))}
-.res h3,.row code{overflow-wrap:anywhere}
 @media (hover:none){
   .res:hover,.stat:hover,.btn.go:hover,.btn.bad:hover{transform:none;box-shadow:var(--shadow)}
   .res:active{transform:scale(.98)}
 }
 @media (max-width:640px){
   main{padding-inline:12px}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 16px}
-  .stat{min-width:0;padding:10px 6px;border-radius:14px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:18px 0 12px}
+  .stat{min-width:0;padding:10px 8px;border-radius:14px}
   .stat strong{font-size:22px}.stat small{font-size:11px}
   .box{border-radius:20px;padding:4px 6px 4px 12px}
   .box svg{width:22px;height:22px;margin-inline:4px}
@@ -170,9 +168,9 @@ mark{background:rgba(0,214,143,.3);color:inherit;border-radius:4px;padding:0 2px
 
   <div class="stats">
     <div class="stat"><strong id="cnt">0</strong><small>إجمالي السجلات</small></div>
-    <div class="stat"><strong id="cnt1">0</strong><small>الملف الأول</small></div>
-    <div class="stat"><strong id="cnt2">0</strong><small>الملف الثاني</small></div>
+    <div class="stat"><strong id="cntFiles">0</strong><small>الملفات المحمّلة</small></div>
   </div>
+  <div class="sources" id="sources"></div>
 
   <div class="search">
     <div class="box">
@@ -187,7 +185,7 @@ mark{background:rgba(0,214,143,.3);color:inherit;border-radius:4px;padding:0 2px
   </div>
 
   <div id="loader">
-    <p>⚠️ المتصفح منع قراءة الملفات تلقائيًا (بسبب فتح الصفحة مباشرة من الجهاز).<br>اختار الملفين <b>data.json</b> و <b>data2.json</b> مرة واحدة:</p>
+    <p>⚠️ تعذّر قراءة الملفات تلقائيًا (قد يكون بسبب فتح الصفحة مباشرة من الجهاز أو عدم وجود ملفات على السيرفر).<br>اختار ملفات الـ <b>JSON</b> (مثل <b>data.json</b>، <b>data2.json</b>، <b>data3.json</b>...) دفعة واحدة:</p>
     <input type="file" id="files" accept=".json,application/json" multiple>
   </div>
 
@@ -215,8 +213,10 @@ mark{background:rgba(0,214,143,.3);color:inherit;border-radius:4px;padding:0 2px
 
 <script>
 /* ============ الإعدادات ============ */
-const FILES = ['data.json','data2.json'];
-const PHONE = '201112714746';   // 01112714746 بصيغة دولية لمصر
+const MANIFEST_FILE = 'manifest.json'; // اختياري: مصفوفة بأسماء الملفات مثل ["data.json","data2.json","data3.json"]
+const SEED_FILES = ['data.json', 'data2.json'];
+const MAX_AUTO_INDEX = 50; // يجرّب data3.json حتى data50.json تلقائيًا ويتوقف فورًا عند أول ملف غير موجود
+const PHONE = '201112714746';
 const $ = s => document.querySelector(s);
 let DB = [];
 
@@ -239,7 +239,7 @@ function lev(a,b){
     for(let j=1;j<=n;j++){
       const t=a[i-1]===b[j-1]?0:1;
       let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+t);
-      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) v=Math.min(v,p[j-2]+1); // تبديل حرفين
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) v=Math.min(v,p[j-2]+1);
       c[j]=v;
     }
     p=c;
@@ -247,27 +247,104 @@ function lev(a,b){
   return p[n];
 }
 
-/* ============ تحميل البيانات ============ */
-async function loadAll(){
-  try{
-    const arrs = await Promise.all(FILES.map(f=>fetch(f+'?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.text()})));
-    build(arrs.map(t=>JSON.parse(t.replace(/^\uFEFF/,''))));
-  }catch(e){ $('#loader').style.display='block'; $('#status').textContent=''; }
+/* ============ تحميل كل الملفات المتاحة ============ */
+function parseJsonText(txt){
+  const data = JSON.parse(txt.replace(/^\uFEFF/, ''));
+  if(Array.isArray(data)) return data;
+  if(data && Array.isArray(data.items)) return data.items;
+  if(data && Array.isArray(data.data)) return data.data;
+  throw new Error('Invalid JSON shape');
 }
-$('#files').addEventListener('change',async e=>{
-  const list=[...e.target.files]; const out=[];
-  for(const f of list.sort((a,b)=>a.name.localeCompare(b.name))){
-    try{out.push(JSON.parse((await f.text()).replace(/^\uFEFF/,'')))}catch{}
+
+async function fetchJsonFile(file){
+  const res = await fetch(file + '?v=' + Date.now(), { cache: 'no-store' });
+  if(!res.ok) return null;
+  const txt = await res.text();
+  return parseJsonText(txt);
+}
+
+async function discoverCandidateFiles(){
+  try{
+    const mRes = await fetch(MANIFEST_FILE + '?v=' + Date.now(), { cache: 'no-store' });
+    if(mRes.ok){
+      const mData = JSON.parse((await mRes.text()).replace(/^\uFEFF/, ''));
+      if(Array.isArray(mData) && mData.length){
+        return [...new Set(mData.map(String))];
+      }
+      if(mData && Array.isArray(mData.files) && mData.files.length){
+        return [...new Set(mData.files.map(String))];
+      }
+    }
+  }catch{}
+
+  const candidates = [...SEED_FILES];
+  for(let i = SEED_FILES.length + 1; i <= MAX_AUTO_INDEX; i++){
+    candidates.push(`data${i}.json`);
   }
-  if(out.length){ $('#loader').style.display='none'; build(out); }
+  return candidates;
+}
+
+async function loadAll(){
+  const candidates = await discoverCandidateFiles();
+  const loaded = [];
+
+  for(const file of candidates){
+    try{
+      const rows = await fetchJsonFile(file);
+      if(rows){
+        loaded.push({ name: file, rows });
+      } else if(!candidates.includes(MANIFEST_FILE) && !SEED_FILES.includes(file)){
+        // توقف عند أول dataN.json غير موجود لتقليل الطلبات
+        break;
+      }
+    }catch{
+      if(!candidates.includes(MANIFEST_FILE) && !SEED_FILES.includes(file)) break;
+    }
+  }
+
+  if(loaded.length){
+    $('#loader').style.display = 'none';
+    build(loaded);
+  }else{
+    $('#loader').style.display = 'block';
+    $('#status').textContent = '';
+  }
+}
+
+$('#files').addEventListener('change', async e => {
+  const list = [...e.target.files].sort((a,b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const loaded = [];
+  for(const f of list){
+    try{
+      loaded.push({ name: f.name, rows: parseJsonText(await f.text()) });
+    }catch{}
+  }
+  if(loaded.length){
+    $('#loader').style.display = 'none';
+    build(loaded);
+  }
 });
-function build(arrs){
-  DB=[];
-  arrs.forEach((arr,i)=>arr.forEach(r=>DB.push({
-    num:r.num, name:String(r.name||''), id:String(r.id||''), pass:String(r.pass||''),
-    n:norm(r.name), toks:norm(r.name).split(' ').filter(Boolean), src:i+1
-  })));
-  countUp('#cnt',DB.length); countUp('#cnt1',arrs[0]?.length||0); countUp('#cnt2',arrs[1]?.length||0);
+
+function build(datasets){
+  DB = [];
+  datasets.forEach((ds, idx) => {
+    const fileLabel = ds.name || `FILE ${idx + 1}`;
+    (ds.rows || []).forEach(r => DB.push({
+      num: r.num,
+      name: String(r.name || ''),
+      id: String(r.id || ''),
+      pass: String(r.pass || ''),
+      n: norm(r.name),
+      toks: norm(r.name).split(' ').filter(Boolean),
+      src: fileLabel
+    }));
+  });
+
+  countUp('#cnt', DB.length);
+  countUp('#cntFiles', datasets.length);
+  $('#sources').innerHTML = datasets
+    .map(ds => `<span class="src-pill">${esc(ds.name)}: ${(ds.rows||[]).length}</span>`)
+    .join('');
   run();
 }
 
@@ -275,7 +352,6 @@ function build(arrs){
 function search(raw){
   const q=norm(raw); if(!q) return {type:'none',items:[]};
   const compact=q.replace(/\s/g,'');
-  // بحث بالكود: أرقام فقط => تطابق تام
   if(/^\d+$/.test(compact)){
     return {type:'code',items:DB.filter(r=>r.id===compact).map(r=>({r,s:1}))};
   }
@@ -299,7 +375,7 @@ function search(raw){
         }
         if(s>best)best=s;
       }
-      if(!best && t.length>=4 && r.n.replace(/\s/g,'').includes(t)) best=.7; // كلمات ملزقة
+      if(!best && t.length>=4 && r.n.replace(/\s/g,'').includes(t)) best=.7;
       if(!best){ok=false;break}
       total+=best;
     }
@@ -317,7 +393,7 @@ function hl(name,raw){
     return hit?`<mark>${esc(w)}</mark>`:esc(w);
   }).join('');
 }
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function run(){
   const raw=$('#q').value; $('#clr').style.display=raw?'block':'none';
@@ -335,7 +411,7 @@ function run(){
     const r=it.r, el=document.createElement('div');
     el.className='res'; el.style.animationDelay=(i*60)+'ms';
     const exact=type==='name'&&it.s<.99?`<span class="sim">تطابق ${Math.round(it.s*100)}%</span>`:'';
-    el.innerHTML=`<span class="badge">#${r.num} · FILE ${r.src}</span>
+    el.innerHTML=`<span class="badge">#${esc(r.num ?? '')} · ${esc(r.src)}</span>
       <h3>${type==='name'?hl(r.name,raw):esc(r.name)}</h3>
       <div class="row"><label>الكود</label><code>${esc(r.id)}</code><button class="ib" data-c="${esc(r.id)}" title="نسخ">📋</button></div>
       <div class="row"><label>الباسورد</label><code class="pw" data-p="${esc(r.pass)}">••••••••</code>
@@ -396,13 +472,11 @@ function countUp(sel,to){
     c+=del?-1:1; setTimeout(tick,del?25:55);
   })();
 })();
-/* شبكة جزيئات خضراء */
 (function(){
   const cv=$('#net'),x=cv.getContext('2d'); let W,H,P=[],mx=-999,my=-999;
   function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=Array.from({length:(innerWidth<640?Math.min(28,Math.floor(W*H/26000)):Math.min(70,Math.floor(W*H/22000)))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4}))}
   addEventListener('resize',rs);rs();
   addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});addEventListener('touchend',()=>{mx=my=-999});
-  document.addEventListener('visibilitychange',()=>{});
   (function d(){
     x.clearRect(0,0,W,H);
     for(const p of P){
