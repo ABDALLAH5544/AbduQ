@@ -16,6 +16,7 @@
   --bg:#f3faf6; --ink:#07261b; --muted:#5a7a6c;
   --g1:#10b981; --g2:#059669; --g3:#065f46; --cy:#14b8c6;
   --line:rgba(6,95,70,.13); --soft:#e7f5ee;
+  --warn-bg:#fffbeb; --warn-line:#fcd34d; --warn-ink:#b45309;
   --sh-sm:0 4px 14px -6px rgba(6,95,70,.12);
   --sh-md:0 18px 40px -18px rgba(6,95,70,.28);
   --ease:cubic-bezier(.2,.9,.25,1.1);
@@ -38,12 +39,14 @@ body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--i
 @keyframes dotsIn{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
 
 /* ---------- الهيكل ---------- */
-.top{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 18px 0;max-width:960px;margin:0 auto;width:100%;animation:fadeDown .8s .1s both}
+.top{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 18px 0;max-width:960px;margin:0 auto;width:100%;animation:fadeDown .8s .1s both}
 .school{font-size:13px;font-weight:800;color:var(--g3);display:flex;align-items:center;gap:8px}
 .school::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g1);animation:ping 2.4s infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}80%,100%{box-shadow:0 0 0 10px rgba(16,185,129,0)}}
-.files-btn{border:1px solid var(--line);background:rgba(255,255,255,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--g3);font:800 12px 'Cairo';padding:8px 14px;border-radius:99px;cursor:pointer;display:flex;gap:6px;align-items:center;transition:.25s var(--ease)}
+.top-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.files-btn{border:1px solid var(--line);background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--g3);font:800 12px 'Cairo';padding:8px 14px;border-radius:99px;cursor:pointer;display:flex;gap:6px;align-items:center;transition:.25s var(--ease)}
 .files-btn:hover{transform:translateY(-2px);box-shadow:var(--sh-md);background:#fff}
+.files-btn.bulk{background:linear-gradient(120deg,var(--g2),var(--g3));color:#fff;border-color:transparent}
 @keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 
 main{position:relative;z-index:2;flex:1;width:100%;max-width:960px;margin:0 auto;padding:clamp(28px,7vh,64px) 18px 40px}
@@ -77,9 +80,9 @@ main{position:relative;z-index:2;flex:1;width:100%;max-width:960px;margin:0 auto
 .search:focus-within .ico{transform:scale(1.15) rotate(-12deg)}
 #q{flex:1;min-width:0;border:0;outline:0;background:transparent;font:700 clamp(17px,4.4vw,21px) 'Cairo',sans-serif;color:var(--ink);padding:17px 4px;-webkit-appearance:none;appearance:none;caret-color:var(--g2)}
 #q::-webkit-search-cancel-button{display:none}
-#q::placeholder{color:#93ad9f;font-weight:600;transition:opacity .3s}
+#q::placeholder{color:#93ad9f;font-weight:600}
 #q:disabled{cursor:not-allowed}
-.clr{border:0;background:var(--soft);color:var(--g3);width:42px;height:42px;border-radius:14px;font-size:22px;cursor:pointer;display:grid;place-items:center;opacity:0;transform:scale(.4) rotate(-90deg);pointer-events:none;transition:.2s var(--ease)}
+.clr{border:0;background:var(--soft);color:var(--g3);width:42px;height:42px;border-radius:14px;font-size:22px;cursor:pointer;display:grid;place-items:center;opacity:0;transform:scale(.4) rotate(-90deg);pointer-events:none;transition:.16s var(--ease)}
 .clr.on{opacity:1;transform:none;pointer-events:auto}
 .clr:hover{background:var(--g2);color:#fff;transform:rotate(90deg)}
 
@@ -88,26 +91,33 @@ main{position:relative;z-index:2;flex:1;width:100%;max-width:960px;margin:0 auto
 
 /* ---------- النتائج ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;margin-top:18px;contain:layout style}
-.card{--mx:50%;--my:50%;position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;box-shadow:var(--sh-sm);
-  animation:cardFast .22s ease-out both;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
-@keyframes cardFast{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.card::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(16,185,129,.16),transparent 65%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card{--mx:50%;--my:50%;position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;box-shadow:var(--sh-sm);transition:transform .2s var(--ease),box-shadow .2s,border-color .2s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(16,185,129,.16),transparent 65%);opacity:0;transition:opacity .25s;pointer-events:none}
 .card::after{content:"";position:absolute;top:0;right:0;width:4px;height:100%;background:linear-gradient(var(--g1),var(--g3))}
 .card:hover{transform:translateY(-4px);border-color:rgba(5,150,105,.35);box-shadow:var(--sh-md)}
 .card:hover::before{opacity:1}
+
+.card.miss{background:#fffdf7;border-color:var(--warn-line)}
+.card.miss::after{background:linear-gradient(#f59e0b,#d97706)}
+.miss-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding-inline-start:4px;flex-wrap:wrap}
+.miss-title{font-size:16px;font-weight:900;color:var(--warn-ink)}
+.miss-tag{flex:none;font-size:11px;font-weight:800;color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);padding:3px 11px;border-radius:99px;white-space:nowrap}
+
 .ct{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;padding-inline-start:4px}
 .nm{font-size:17px;font-weight:800;line-height:1.5}
 .tag{flex:none;font-size:11px;font-weight:800;color:var(--g3);background:var(--soft);padding:3px 11px;border-radius:99px;white-space:nowrap}
 .row{display:flex;align-items:center;gap:8px;background:#f6fbf8;border:1px dashed rgba(5,150,105,.28);border-radius:14px;padding:7px 8px 7px 12px;margin-top:8px;position:relative;z-index:1}
+.card.miss .row{background:var(--warn-bg);border-color:rgba(217,119,6,.35)}
 .row small{width:52px;flex:none;font-size:12px;font-weight:800;color:var(--muted)}
 .row code{flex:1;min-width:0;font:700 15px 'Space Grotesk',monospace;color:var(--g3);direction:ltr;text-align:left;letter-spacing:.4px;overflow-wrap:anywhere}
+.card.miss .row code{color:var(--warn-ink)}
 .ib{width:40px;height:40px;flex:none;border:1px solid var(--line);background:#fff;border-radius:11px;cursor:pointer;display:grid;place-items:center;font-size:15px;transition:.2s var(--ease)}
 .ib:hover{background:var(--g2);border-color:var(--g2);transform:scale(1.08)}
 .ib.ok{background:var(--g1);border-color:var(--g1);animation:pop .4s var(--ease)}
 @keyframes pop{40%{transform:scale(1.3)}}
 mark{background:rgba(16,185,129,.24);color:inherit;padding:0 3px;border-radius:5px}
 
-.empty{grid-column:1/-1;text-align:center;padding:46px 10px;color:var(--muted);font-weight:800;animation:fadeUp .35s both}
+.empty{grid-column:1/-1;text-align:center;padding:46px 10px;color:var(--muted);font-weight:800}
 .empty i{display:block;font-style:normal;font-size:46px;margin-bottom:6px;animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-10px)}}
 
@@ -117,7 +127,7 @@ mark{background:rgba(16,185,129,.24);color:inherit;padding:0 3px;border-radius:5
 
 /* اختيار الملفات */
 .pick{display:none;max-width:520px;margin:26px auto 0;text-align:center;background:rgba(255,255,255,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:2px dashed rgba(5,150,105,.4);border-radius:26px;padding:34px 20px;cursor:pointer;transition:.3s var(--ease)}
-.pick.show{display:block;animation:cardFast .4s var(--ease) both}
+.pick.show{display:block}
 .pick:hover,.pick.drag{border-color:var(--g1);background:#fff;transform:translateY(-4px);box-shadow:var(--sh-md)}
 .pick .up{font-size:44px;display:block;animation:bob 2.6s ease-in-out infinite}
 .pick strong{display:block;font-size:18px;margin:6px 0 2px}
@@ -139,26 +149,46 @@ mark{background:rgba(16,185,129,.24);color:inherit;padding:0 3px;border-radius:5
 
 footer{position:relative;z-index:2;text-align:center;padding:18px 16px calc(20px + env(safe-area-inset-bottom));font-size:12px;font-weight:800;color:var(--muted)}
 
-/* نافذة المشكلة */
-.modal{position:fixed;inset:0;z-index:50;background:rgba(6,38,27,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .3s}
+/* النوافذ */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(6,38,27,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
 .modal.open{opacity:1;pointer-events:auto}
-.sheet{background:#fff;border-radius:26px;padding:22px;width:min(460px,100%);box-shadow:0 40px 80px -20px rgba(0,0,0,.4);transform:translateY(40px) scale(.94);transition:transform .45s var(--ease)}
+.sheet{background:#fff;border-radius:26px;padding:22px;width:min(460px,100%);max-height:90dvh;overflow-y:auto;box-shadow:0 40px 80px -20px rgba(0,0,0,.4);transform:translateY(30px) scale(.96);transition:transform .3s var(--ease)}
+.sheet.wide{width:min(760px,100%)}
 .modal.open .sheet{transform:none}
-.sheet h2{font-size:20px;font-weight:900;margin-bottom:12px}
-.sheet textarea{width:100%;min-height:130px;resize:vertical;border:2px solid var(--line);border-radius:16px;padding:14px;font:600 16px 'Cairo';color:var(--ink);background:#f8fcfa;outline:0;transition:.25s}
+.sheet h2{font-size:20px;font-weight:900;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hint{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:12px;line-height:1.6}
+.sheet textarea{width:100%;min-height:140px;resize:vertical;border:2px solid var(--line);border-radius:16px;padding:14px;font:600 15px/1.6 'Space Grotesk','Cairo',sans-serif;color:var(--ink);background:#f8fcfa;outline:0;transition:.2s}
 .sheet textarea:focus{border-color:var(--g1);box-shadow:0 0 0 4px rgba(16,185,129,.15);background:#fff}
-.sheet .a2{display:flex;gap:10px;margin-top:14px}
-.sheet .btn{opacity:1;transform:none;flex:1;min-height:50px;font-size:15px}
-.sheet .btn:hover{transform:translateY(-3px)}
+.bulk-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mini-btn{border:1px solid var(--line);background:var(--soft);color:var(--g3);font:800 12px 'Cairo';padding:7px 13px;border-radius:12px;cursor:pointer;transition:.2s}
+.mini-btn:hover{background:var(--g2);color:#fff;border-color:var(--g2)}
+.sheet .a2{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.sheet .btn{opacity:1;transform:none;flex:1;min-width:120px;min-height:48px;font-size:15px}
+.sheet .btn:hover{transform:translateY(-2px)}
 .cancel{background:var(--soft);color:var(--g3);border:0}
 
-.toast{position:fixed;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-140px);background:var(--g3);color:#fff;padding:10px 22px;border-radius:99px;font-weight:800;font-size:14px;z-index:99;box-shadow:0 14px 30px rgba(0,0,0,.2);transition:transform .45s var(--ease)}
+.bulk-summary{margin-top:16px;font-size:13px;font-weight:800;color:var(--g3);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bulk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px;margin-top:12px}
+.bulk-card{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff;box-shadow:var(--sh-sm)}
+.bulk-card.miss{background:var(--warn-bg);border-color:var(--warn-line)}
+.bulk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.bulk-id{font:700 15px 'Space Grotesk',monospace;direction:ltr}
+.bulk-status{font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px}
+.bulk-status.ok{background:var(--soft);color:var(--g3)}
+.bulk-status.no{background:#fef3c7;color:var(--warn-ink)}
+.bulk-name{font-size:15px;font-weight:800;margin-bottom:6px}
+.bulk-card.miss .bulk-name{color:var(--warn-ink)}
+.bulk-creds{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--muted)}
+.bulk-creds code{font:700 13px 'Space Grotesk',monospace;color:var(--g3);background:#f6fbf8;padding:2px 8px;border-radius:8px;border:1px solid var(--line);direction:ltr}
+
+.toast{position:fixed;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-140px);background:var(--g3);color:#fff;padding:10px 22px;border-radius:99px;font-weight:800;font-size:14px;z-index:99;box-shadow:0 14px 30px rgba(0,0,0,.2);transition:transform .35s var(--ease)}
 .toast.show{transform:translate(-50%,0)}
 
 @media (max-width:560px){
+  .top{flex-wrap:wrap}
   .acts{grid-template-columns:1fr}
   .modal{align-items:flex-end;padding:0}
-  .sheet{width:100%;border-radius:26px 26px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+  .sheet,.sheet.wide{width:100%;border-radius:26px 26px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
   .o1{width:320px;height:320px}.o2{width:300px;height:300px}.o3{display:none}
   .orb{filter:blur(60px)}
 }
@@ -171,7 +201,10 @@ footer{position:relative;z-index:2;text-align:center;padding:18px 16px calc(20px
 
 <div class="top">
   <div class="school">مدرسة جراجوس الثانوية المشتركة</div>
-  <button class="files-btn" id="filesBtn" type="button">📂 الملفات</button>
+  <div class="top-acts">
+    <button class="files-btn bulk" id="bulkBtn" type="button">🧾 بحث جمعي</button>
+    <button class="files-btn" id="filesBtn" type="button">📂 الملفات</button>
+  </div>
 </div>
 
 <main>
@@ -207,6 +240,28 @@ footer{position:relative;z-index:2;text-align:center;padding:18px 16px calc(20px
 
 <footer>AbduQ · المهندس عبدالله</footer>
 
+<!-- نافذة البحث الجمعي -->
+<div class="modal" id="bulkModal" role="dialog" aria-modal="true" aria-label="بحث جمعي">
+  <div class="sheet wide">
+    <h2>🧾 بحث جمعي بالأكواد (id)</h2>
+    <p class="hint">اكتب أو الصق الأكواد (كل كود في سطر أو مفصول بمسافة/فاصلة) أو اختر ملف JSON يحتوي على <code>[{"id":"..."}]</code></p>
+    <div class="bulk-top">
+      <button class="mini-btn" id="bulkFileBtn" type="button">📥 اختيار ملف JSON</button>
+      <button class="mini-btn" id="bulkClearBtn" type="button">🧹 مسح</button>
+    </div>
+    <textarea id="bulkInput" placeholder='مثال:
+459698644
+459702260
+أو الصق مصفوفة JSON مثل [{"id":"459698644"}]'></textarea>
+    <div class="a2">
+      <button class="btn go" id="bulkRunBtn" type="button">🔍 بحث الآن</button>
+      <button class="btn cancel" id="bulkCloseBtn" type="button">إغلاق</button>
+    </div>
+    <div id="bulkResultArea"></div>
+  </div>
+</div>
+
+<!-- نافذة المشكلة -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="مشكلة">
   <div class="sheet">
     <h2>⚠️ مشكلة</h2>
@@ -217,8 +272,10 @@ footer{position:relative;z-index:2;text-align:center;padding:18px 16px calc(20px
     </div>
   </div>
 </div>
+
 <div class="toast" id="toast"></div>
 <input type="file" id="fileInput" accept=".json,application/json" multiple hidden>
+<input type="file" id="bulkFileInput" accept=".json,application/json" hidden>
 
 <script>
 /* ============================================================
@@ -235,7 +292,7 @@ const SLOTS = [
 const PHONE = '201112714746';
 const $ = s => document.querySelector(s);
 const LOADED = {};
-let DB = [], DUPS = 0;
+let DB = [], DB_BY_ID = new Map(), DUPS = 0;
 
 /* ---------- نصوص عربية ---------- */
 const AR = '٠١٢٣٤٥٦٧٨٩', FA = '۰۱۲۳۴۵۶۷۸۹';
@@ -289,7 +346,10 @@ function slotFor(name, used){
 
 /* ---------- بناء القاعدة بدون تكرار ---------- */
 function rebuild(){
-  const seen = new Set(); DB = []; DUPS = 0;
+  const seen = new Set();
+  DB = [];
+  DB_BY_ID = new Map();
+  DUPS = 0;
   for(const s of SLOTS){
     for(const r of (LOADED[s.key]||[])){
       const id = digits(String(r.id ?? '')).trim();
@@ -302,24 +362,29 @@ function rebuild(){
         const nw = norm(w);
         return { raw:w, nw, isSpace:!nw.trim(), esc:esc(w) };
       });
-      DB.push({
+      const item = {
         num:r.num, name, id, pass:String(r.pass??''), label:s.label,
         n, nc:n.replace(/\s/g,''), toks:n.split(' ').filter(Boolean),
         escName:esc(name), escLabel:esc(s.label), escId:esc(id), escPass:esc(String(r.pass??'')),
         normParts
-      });
+      };
+      DB.push(item);
+      DB_BY_ID.set(id, item);
     }
   }
 }
 
 /* ---------- البحث ---------- */
 function search(raw){
-  const q = norm(raw); if(!q) return {type:'none',items:[]};
+  const q = norm(raw); if(!q) return {type:'none', items:[], queryId:''};
   const compact = q.replace(/\s/g,'');
   if(/^\d+$/.test(compact)){
-    const exact = [];
-    for(const r of DB) if(r.id===compact) exact.push({r,s:1});
-    return {type:'code', items:exact};
+    const found = DB_BY_ID.get(compact);
+    return {
+      type:'code',
+      queryId:compact,
+      items: found ? [{r:found, s:1}] : []
+    };
   }
   const qt = q.split(' ').filter(Boolean), out = [];
   for(let idx=0; idx<DB.length; idx++){
@@ -350,7 +415,7 @@ function search(raw){
     if(ok) out.push({r, s:tot/qt.length});
   }
   out.sort((a,b)=>b.s-a.s || a.r.name.localeCompare(b.r.name,'ar'));
-  return {type:'name', items:out};
+  return {type:'name', items:out, queryId:''};
 }
 function hl(r, raw){
   const toks = norm(raw).split(' ').filter(t=>t.length>1);
@@ -367,7 +432,7 @@ function hl(r, raw){
   }).join('');
 }
 
-/* ---------- العرض الفوري ---------- */
+/* ---------- العرض اللحظي ---------- */
 const MAX = 50;
 let lastMeta = '';
 function meta(html){
@@ -393,21 +458,37 @@ function render(){
     if(grid.innerHTML !== '') grid.innerHTML = '';
     return;
   }
-  const {type, items} = search(raw);
+  const {type, items, queryId} = search(raw);
   if(!items.length){
+    if(type === 'code'){
+      meta('⚠️ غير موجود فى قاعدة بيانات المدرسة');
+      const safeId = esc(queryId);
+      grid.innerHTML = `
+        <article class="card miss">
+          <div class="miss-banner">
+            <h2 class="miss-title">غير موجود فى قاعدة بيانات المدرسة</h2>
+            <span class="miss-tag">غير موجود</span>
+          </div>
+          <div class="row">
+            <small>الكود</small>
+            <code>${safeId}</code>
+            <button class="ib" data-c="${safeId}" aria-label="نسخ الكود">📋</button>
+          </div>
+        </article>`;
+      return;
+    }
     meta('');
-    grid.innerHTML = `<div class="empty"><i>🔍</i>${type==='code'?'الكود غير مطابق':'لا توجد نتائج'}</div>`;
+    grid.innerHTML = `<div class="empty"><i>🔍</i>لا توجد نتائج</div>`;
     return;
   }
   meta(type==='code' ? '✅ تطابق تام' : `<b>${items.length}</b> نتيجة`);
   const slice = items.slice(0, MAX);
-  const html = slice.map(({r}) => `
+  grid.innerHTML = slice.map(({r}) => `
     <article class="card">
       <div class="ct"><h2 class="nm">${type==='name' ? hl(r, raw) : r.escName}</h2><span class="tag">${r.escLabel}</span></div>
       <div class="row"><small>الكود</small><code>${r.escId}</code><button class="ib" data-c="${r.escId}" aria-label="نسخ الكود">📋</button></div>
       <div class="row"><small>الباسورد</small><code class="pw" data-p="${r.escPass}">••••••••</code><button class="ib eye" aria-label="إظهار">👁️</button><button class="ib" data-c="${r.escPass}" aria-label="نسخ الباسورد">📋</button></div>
     </article>`).join('');
-  grid.innerHTML = html;
 }
 
 $('#grid').addEventListener('pointermove', e => {
@@ -418,7 +499,7 @@ $('#grid').addEventListener('pointermove', e => {
   c.style.setProperty('--my', (e.clientY - b.top) + 'px');
 }, {passive:true});
 
-$('#grid').addEventListener('click', e => {
+function handleCardActions(e){
   const b = e.target.closest('.ib'); if(!b) return;
   if(b.dataset.c !== undefined){
     copy(b.dataset.c);
@@ -426,11 +507,14 @@ $('#grid').addEventListener('click', e => {
     setTimeout(() => { b.textContent = t; b.classList.remove('ok'); }, 1200);
     return;
   }
-  const pw = b.parentElement.querySelector('.pw'), sh = pw.dataset.s === '1';
+  const pw = b.parentElement.querySelector('.pw');
+  if(!pw) return;
+  const sh = pw.dataset.s === '1';
   pw.textContent = sh ? '••••••••' : pw.dataset.p;
   pw.dataset.s = sh ? '0' : '1';
   b.textContent = sh ? '👁️' : '🙈';
-});
+}
+$('#grid').addEventListener('click', handleCardActions);
 
 function copy(t){
   const fb = () => {
@@ -451,6 +535,138 @@ function toast(t){
   clearTimeout(e._t);
   e._t = setTimeout(() => e.classList.remove('show'), 1500);
 }
+
+/* ---------- البحث الجمعي ---------- */
+const bulkModal = $('#bulkModal');
+const closeBulk = () => bulkModal.classList.remove('open');
+let lastBulkEntries = [];
+
+function extractIdsFromText(rawText){
+  const cleaned = digits(String(rawText || '').replace(/^\uFEFF/, '')).trim();
+  if(!cleaned) return [];
+  if(cleaned.startsWith('[') || cleaned.startsWith('{')){
+    try{
+      const parsed = JSON.parse(cleaned);
+      const list = Array.isArray(parsed)
+        ? parsed
+        : (parsed && typeof parsed === 'object' ? (Object.values(parsed).find(Array.isArray) || [parsed]) : []);
+      const ids = [];
+      for(const item of list){
+        if(item && typeof item === 'object' && item.id !== undefined && item.id !== null){
+          const id = digits(String(item.id)).replace(/\D+/g, '').trim();
+          if(id) ids.push(id);
+        }else if(typeof item === 'string' || typeof item === 'number'){
+          const id = digits(String(item)).replace(/\D+/g, '').trim();
+          if(id) ids.push(id);
+        }
+      }
+      if(ids.length) return ids;
+    }catch(_){}
+  }
+  return cleaned.split(/[^0-9]+/).map(s => s.trim()).filter(Boolean);
+}
+
+function runBulkSearch(){
+  const raw = $('#bulkInput').value;
+  const ids = extractIdsFromText(raw);
+  if(!ids.length){
+    toast('اكتب أو الصق أكواد id أو ملف JSON أولًا');
+    return;
+  }
+  if(!DB.length){
+    toast('حمّل ملفات بيانات المدرسة أولًا');
+    return;
+  }
+
+  const seen = new Set();
+  const uniqueIds = ids.filter(id => {
+    if(seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+
+  let foundCount = 0, missingCount = 0;
+  lastBulkEntries = uniqueIds.map(id => {
+    const rec = DB_BY_ID.get(id) || null;
+    if(rec) foundCount++; else missingCount++;
+    return { id, rec };
+  });
+
+  const area = $('#bulkResultArea');
+  area.innerHTML = `
+    <div class="bulk-summary">
+      <span>الإجمالي: <b>${lastBulkEntries.length}</b> · موجود: <b>${foundCount}</b> · غير موجود فى قاعدة بيانات المدرسة: <b>${missingCount}</b></span>
+      <button class="mini-btn" id="copyBulkBtn" type="button">📋 نسخ الكل</button>
+    </div>
+    <div class="bulk-list" id="bulkList">
+      ${lastBulkEntries.map(({id, rec}) => {
+        const sid = esc(id);
+        if(rec){
+          return `
+            <div class="bulk-card">
+              <div class="bulk-head">
+                <span class="bulk-id">${sid}</span>
+                <span class="bulk-status ok">${rec.escLabel}</span>
+              </div>
+              <div class="bulk-name">${rec.escName}</div>
+              <div class="bulk-creds">
+                <span>كود: <code>${rec.escId}</code></span>
+                <span>باسورد: <code>${rec.escPass}</code></span>
+                <button class="ib" data-c="${rec.escId}" aria-label="نسخ الكود">📋</button>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="bulk-card miss">
+            <div class="bulk-head">
+              <span class="bulk-id">${sid}</span>
+              <span class="bulk-status no">غير موجود</span>
+            </div>
+            <div class="bulk-name">غير موجود فى قاعدة بيانات المدرسة</div>
+            <div class="bulk-creds">
+              <button class="ib" data-c="${sid}" aria-label="نسخ الكود">📋</button>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+
+  $('#copyBulkBtn').onclick = () => {
+    const text = lastBulkEntries.map(({id, rec}) =>
+      rec
+        ? `${id} | ${rec.name} | ${rec.label} | pass: ${rec.pass}`
+        : `${id} | غير موجود فى قاعدة بيانات المدرسة`
+    ).join('\n');
+    copy(text);
+  };
+}
+
+$('#bulkBtn').onclick = () => {
+  bulkModal.classList.add('open');
+  setTimeout(() => $('#bulkInput').focus(), 180);
+};
+$('#bulkCloseBtn').onclick = closeBulk;
+bulkModal.addEventListener('click', e => { if(e.target === bulkModal) closeBulk(); });
+$('#bulkRunBtn').onclick = runBulkSearch;
+$('#bulkClearBtn').onclick = () => {
+  $('#bulkInput').value = '';
+  $('#bulkResultArea').innerHTML = '';
+  lastBulkEntries = [];
+  $('#bulkInput').focus();
+};
+$('#bulkFileBtn').onclick = () => $('#bulkFileInput').click();
+$('#bulkFileInput').onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!f) return;
+  try{
+    const txt = await f.text();
+    $('#bulkInput').value = txt;
+    runBulkSearch();
+  }catch(_){
+    toast('تعذر قراءة الملف');
+  }
+};
+$('#bulkResultArea').addEventListener('click', handleCardActions);
 
 /* ---------- التحميل ---------- */
 function skeleton(on){
@@ -505,17 +721,9 @@ fi.onchange = e => { if(e.target.files.length) takeFiles(e.target.files); fi.val
 ['dragleave','drop'].forEach(ev => $('#pick').addEventListener(ev, e => { e.preventDefault(); $('#pick').classList.remove('drag'); }));
 $('#pick').addEventListener('drop', e => { if(e.dataTransfer.files.length) takeFiles(e.dataTransfer.files); });
 
-/* ---------- إدخال البحث الفوري ---------- */
-let rafId = null;
+/* ---------- إدخال البحث اللحظي ---------- */
 const q = $('#q');
-function scheduleRender(){
-  if(rafId !== null) return;
-  rafId = requestAnimationFrame(() => {
-    rafId = null;
-    render();
-  });
-}
-q.addEventListener('input', scheduleRender, {passive:true});
+q.addEventListener('input', render);
 q.addEventListener('keydown', e => {
   if(e.key === 'Enter') q.blur();
   if(e.key === 'Escape'){ q.value = ''; render(); }
@@ -542,7 +750,7 @@ const modal = $('#modal'), closeM = () => modal.classList.remove('open');
 $('#problemBtn').onclick = () => { modal.classList.add('open'); setTimeout(() => $('#msg').focus(), 250); };
 $('#cancel').onclick = closeM;
 modal.addEventListener('click', e => { if(e.target === modal) closeM(); });
-addEventListener('keydown', e => { if(e.key === 'Escape') closeM(); });
+addEventListener('keydown', e => { if(e.key === 'Escape'){ closeM(); closeBulk(); } });
 $('#send').onclick = () => {
   const m = $('#msg').value.trim(); if(!m){ toast('اكتب الرسالة أولًا'); return; }
   window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent('مشكلة من موقع AbduQ:\n' + m), '_blank', 'noopener');
